@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お知らせ｜サンカイコンサルティング</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f5ef; --card:#ffffff; --ink:#1f1f1f; --sub:#6b6b6b;
+  --gold:#c49a5a; --line:#e7e2d6;
+  --t-talk:#2f5d50; --t-talk-bg:#e3efe9;
+  --t-write:#5a4a8a; --t-write-bg:#ebe7f5;
+  --t-info:#7a5a2a; --t-info-bg:#f3ead9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans JP",system-ui,sans-serif;line-height:1.8;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:24px 16px 32px}
+.month{display:flex;align-items:center;gap:12px;margin:26px 0 12px;font-weight:700;font-size:15px;letter-spacing:.08em;color:var(--sub)}
+.month::after{content:"";flex:1;height:1px;background:var(--line)}
+.month.first{margin-top:0}
+.post{display:grid;grid-template-columns:76px 1fr;gap:20px;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:14px;
+  box-shadow:0 1px 2px rgba(0,0,0,.03);transition:box-shadow .2s, transform .2s}
+.post:hover{box-shadow:0 6px 18px rgba(0,0,0,.07);transform:translateY(-1px)}
+.date{text-align:center;border-right:1px solid var(--line);padding-right:18px}
+.date .d{display:block;font-size:30px;font-weight:700;line-height:1.1}
+.date .m{display:block;font-size:12px;color:var(--sub);letter-spacing:.06em}
+.date .y{display:block;font-size:11px;color:var(--gold);margin-top:4px}
+.date.none .d{font-size:18px;color:var(--gold)}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;margin-bottom:6px}
+.tag.talk{color:var(--t-talk);background:var(--t-talk-bg)}
+.tag.write{color:var(--t-write);background:var(--t-write-bg)}
+.tag.info{color:var(--t-info);background:var(--t-info-bg)}
+.new{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:#fff;background:var(--gold);
+  border-radius:4px;padding:0 6px;vertical-align:3px}
+.post h2{margin:0 0 6px;font-size:18px;line-height:1.55;font-weight:700}
+.post p{margin:0;font-size:14.5px;color:#3a3a3a}
+.links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px}
+.links a{font-size:13.5px;font-weight:500;color:var(--t-talk);text-decoration:none;border-bottom:1px solid transparent}
+.links a::after{content:" →"}
+.links a:hover{border-bottom-color:currentColor}
+.more{display:block;margin:6px auto 0;padding:10px 22px;font:inherit;font-size:14px;font-weight:500;
+  color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.more:hover{border-color:var(--gold)}
+.msg{color:var(--sub);font-size:14px;text-align:center;padding:24px 0}
+@media (max-width:560px){
+  .post{grid-template-columns:1fr;gap:10px;padding:18px}
+  .date{display:flex;align-items:baseline;gap:8px;text-align:left;border-right:0;border-bottom:1px solid var(--line);padding:0 0 8px}
+  .date .d{font-size:22px}.date .y{margin:0}
+  .post h2{font-size:16.5px}
+}
+</style>
+</head>
+<body>
+<main class="wrap" id="list"><p class="msg">読み込み中…</p></main>
+<script>
+(function(){
+  var SHOW = 5;          // はじめに見せる件数
+  var NEW_DAYS = 14;     // この日数以内は NEW
+  var TAGS = {talk:"講演・登壇", write:"寄稿・掲載", info:"お知らせ"};
+  var list = document.getElementById("list");
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function card(x, now){
+    var a = el("article","post");
+    var dt = x.date ? new Date(x.date + "T00:00:00+09:00") : null;
+    var d = el("div", "date" + (dt ? "" : " none"));
+    if (dt){
+      d.appendChild(el("span","d", String(dt.getDate())));
+      d.appendChild(el("span","m", (dt.getMonth()+1) + "月"));
+      d.appendChild(el("span","y", String(dt.getFullYear())));
+    } else {
+      d.appendChild(el("span","d","●"));
+    }
+    a.appendChild(d);
+    var c = el("div");
+    var tag = TAGS[x.tag] ? x.tag : "info";
+    c.appendChild(el("span","tag " + tag, TAGS[tag]));
+    if (dt && (now - dt) / 864e5 <= NEW_DAYS && now >= dt) c.appendChild(el("span","new","NEW"));
+    c.appendChild(el("h2", null, x.title));
+    c.appendChild(el("p", null, x.body));
+    var ls = (x.links || []).filter(function(l){ return l && /^https:\/\//.test(l.url); });
+    if (ls.length){
+      var box = el("div","links");
+      ls.forEach(function(l){
+        var link = el("a", null, l.label || "詳しく見る");
+        link.href = l.url; link.target = "_blank"; link.rel = "noopener";
+        box.appendChild(link);
+      });
+      c.appendChild(box);
+    }
+    a.appendChild(c);
+    return a;
+  }
+  function render(items){
+    items.sort(function(p,q){ return (q.date||"").localeCompare(p.date||""); });
+    var now = new Date();
+    list.textContent = "";
+    var lastMonth = null, hidden = [];
+    items.forEach(function(x, i){
+      var key = x.date ? x.date.slice(0,7) : "";
+      var nodes = [];
+      if (key !== lastMonth){
+        var label = key ? (Number(key.slice(0,4)) + "年" + Number(key.slice(5,7)) + "月") : "以前のお知らせ";
+        nodes.push(el("div", "month" + (lastMonth === null ? " first" : ""), label));
+        lastMonth = key;
+      }
+      nodes.push(card(x, now));
+      nodes.forEach(function(n){
+        if (i >= SHOW){ n.hidden = true; hidden.push(n); }
+        list.appendChild(n);
+      });
+    });
+    if (hidden.length){
+      var b = el("button","more","過去のお知らせを見る（" + (items.length - SHOW) + "件）");
+      b.type = "button";
+      b.onclick = function(){ hidden.forEach(function(n){ n.hidden = false; }); b.remove(); };
+      list.appendChild(b);
+    }
+  }
+  fetch("oshirase.json", {cache:"no-cache"})
+    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .then(render)
+    .catch(function(){ list.innerHTML = '<p class="msg">お知らせを読み込めませんでした。</p>'; });
+})();
+</script>
+</body>
+</html>
