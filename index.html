@@ -30,6 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .date .m{display:block;font-size:12px;color:var(--sub);letter-spacing:.06em}
 .date .y{display:block;font-size:11px;color:var(--gold);margin-top:4px}
 .date.none .d{font-size:18px;color:var(--gold)}
+.date .d.year{font-size:20px}
 .tag{display:inline-block;font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;margin-bottom:6px}
 .tag.talk{color:var(--t-talk);background:var(--t-talk-bg)}
 .tag.write{color:var(--t-write);background:var(--t-write-bg)}
@@ -72,10 +73,14 @@ body{margin:0;background:var(--bg);color:var(--ink);
   }
   function card(x, now){
     var a = el("article","post");
-    var monthOnly = /^\d{4}-\d{2}$/.test(x.date || "");
-    var dt = x.date ? new Date((monthOnly ? x.date + "-01" : x.date) + "T00:00:00+09:00") : null;
+    var yearOnly = /^\d{4}$/.test(x.date || "");
+    var monthOnly = yearOnly || /^\d{4}-\d{2}$/.test(x.date || "");
+    var dt = x.date ? new Date((yearOnly ? x.date + "-01-01" : monthOnly ? x.date + "-01" : x.date) + "T00:00:00+09:00") : null;
     var d = el("div", "date" + (dt ? "" : " none"));
-    if (dt && monthOnly){
+    if (dt && yearOnly){
+      d.appendChild(el("span","d year", String(dt.getFullYear())));
+      d.appendChild(el("span","m", "年"));
+    } else if (dt && monthOnly){
       d.appendChild(el("span","d", String(dt.getMonth()+1)));
       d.appendChild(el("span","m", "月"));
       d.appendChild(el("span","y", String(dt.getFullYear())));
@@ -115,7 +120,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
       var key = x.date ? x.date.slice(0,7) : "";
       var nodes = [];
       if (key !== lastMonth){
-        var label = key ? (Number(key.slice(0,4)) + "年" + Number(key.slice(5,7)) + "月") : "以前のお知らせ";
+        var label = !key ? "以前のお知らせ" : key.length === 4 ? (Number(key) + "年") : (Number(key.slice(0,4)) + "年" + Number(key.slice(5,7)) + "月");
         nodes.push(el("div", "month" + (lastMonth === null ? " first" : ""), label));
         lastMonth = key;
       }
