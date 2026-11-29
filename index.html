@@ -12,6 +12,7 @@
   --t-talk:#2f5d50; --t-talk-bg:#e3efe9;
   --t-write:#5a4a8a; --t-write-bg:#ebe7f5;
   --t-info:#7a5a2a; --t-info-bg:#f3ead9;
+  --t-award:#9a6b12; --t-award-bg:#fbefd2;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
@@ -33,6 +34,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .tag.talk{color:var(--t-talk);background:var(--t-talk-bg)}
 .tag.write{color:var(--t-write);background:var(--t-write-bg)}
 .tag.info{color:var(--t-info);background:var(--t-info-bg)}
+.tag.award{color:var(--t-award);background:var(--t-award-bg)}
 .new{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:#fff;background:var(--gold);
   border-radius:4px;padding:0 6px;vertical-align:3px}
 .post h2{margin:0 0 6px;font-size:18px;line-height:1.55;font-weight:700}
@@ -59,7 +61,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 (function(){
   var SHOW = 5;          // はじめに見せる件数
   var NEW_DAYS = 14;     // この日数以内は NEW
-  var TAGS = {talk:"講演・登壇", write:"寄稿・掲載", info:"お知らせ"};
+  var TAGS = {talk:"講演・登壇", write:"寄稿・掲載", award:"受賞・選定", info:"お知らせ"};
   var list = document.getElementById("list");
 
   function el(tag, cls, text){
@@ -70,9 +72,14 @@ body{margin:0;background:var(--bg);color:var(--ink);
   }
   function card(x, now){
     var a = el("article","post");
-    var dt = x.date ? new Date(x.date + "T00:00:00+09:00") : null;
+    var monthOnly = /^\d{4}-\d{2}$/.test(x.date || "");
+    var dt = x.date ? new Date((monthOnly ? x.date + "-01" : x.date) + "T00:00:00+09:00") : null;
     var d = el("div", "date" + (dt ? "" : " none"));
-    if (dt){
+    if (dt && monthOnly){
+      d.appendChild(el("span","d", String(dt.getMonth()+1)));
+      d.appendChild(el("span","m", "月"));
+      d.appendChild(el("span","y", String(dt.getFullYear())));
+    } else if (dt){
       d.appendChild(el("span","d", String(dt.getDate())));
       d.appendChild(el("span","m", (dt.getMonth()+1) + "月"));
       d.appendChild(el("span","y", String(dt.getFullYear())));
@@ -83,7 +90,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
     var c = el("div");
     var tag = TAGS[x.tag] ? x.tag : "info";
     c.appendChild(el("span","tag " + tag, TAGS[tag]));
-    if (dt && (now - dt) / 864e5 <= NEW_DAYS && now >= dt) c.appendChild(el("span","new","NEW"));
+    if (dt && !monthOnly && (now - dt) / 864e5 <= NEW_DAYS && now >= dt) c.appendChild(el("span","new","NEW"));
     c.appendChild(el("h2", null, x.title));
     c.appendChild(el("p", null, x.body));
     var ls = (x.links || []).filter(function(l){ return l && /^https:\/\//.test(l.url); });
